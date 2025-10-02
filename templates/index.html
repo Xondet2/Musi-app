@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOUD - Music Player</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Nuevo diseño inspirado en la imagen de referencia -->
+        <div class="player-screen">
+            <!-- Header -->
+            <header class="player-header">
+                <button class="back-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <div class="header-title">
+                    <h1 id="playlist-name">Music Player</h1>
+                    <p id="playlist-info">Tu música favorita</p>
+                </div>
+                <button class="menu-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>
+                    </svg>
+                </button>
+            </header>
+
+            <!-- Visualización de onda de audio -->
+            <div class="audio-wave">
+                <canvas id="waveform-canvas"></canvas>
+            </div>
+
+            <!-- Artwork circular con progreso -->
+            <div class="artwork-container">
+                <svg class="progress-ring" width="280" height="280">
+                    <circle class="progress-ring-bg" cx="140" cy="140" r="135" />
+                    <circle class="progress-ring-circle" cx="140" cy="140" r="135" id="progress-circle" />
+                </svg>
+                <div class="artwork-circle" id="artwork-circle">
+                    <!-- Usando la nueva imagen del disco proporcionada por el usuario con object-fit: contain para que se vea completa -->
+                    <div class="artwork-placeholder" id="artwork-placeholder">
+                        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-7fu39RhkKmxhu2bWIAkttZNn5FPzuc.png" alt="Disco" style="width: 100%; height: 100%; object-fit: contain;">
+                    </div>
+                    <img src="/placeholder.svg" alt="Album Art" id="artwork-img" style="display: none;">
+                </div>
+            </div>
+
+            <!-- Track Info -->
+            <div class="track-details">
+                <!-- Valores iniciales genéricos en lugar de canción específica -->
+                <h2 class="track-name" id="current-track-name">No hay canción</h2>
+                <p class="artist-name" id="current-artist-name">Agrega música para comenzar</p>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-container">
+                <!-- Tiempos iniciales en 0:00 -->
+                <span class="time-label" id="time-current">0:00</span>
+                <div class="progress-track">
+                    <div class="progress-bar-fill" id="progress-bar-fill"></div>
+                    <input type="range" class="progress-input" id="progress-input" min="0" max="100" value="0">
+                </div>
+                <span class="time-label" id="time-duration">0:00</span>
+            </div>
+
+            <!-- Controls -->
+            <div class="player-controls">
+                <button class="control-button" id="shuffle-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+                    </svg>
+                </button>
+                <button class="control-button" id="prev-button">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+                    </svg>
+                </button>
+                <button class="control-button play-button" id="play-button">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="4" width="4" height="16" rx="2"/>
+                        <rect x="14" y="4" width="4" height="16" rx="2"/>
+                    </svg>
+                </button>
+                <button class="control-button" id="next-button">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M16 18h2V6h-2zm-11-6l8.5-6v12z"/>
+                    </svg>
+                </button>
+                <button class="control-button" id="playlist-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/>
+                        <line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/>
+                        <line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div class="bottom-actions">
+                <button class="action-btn" id="favorite-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                </button>
+                <button class="action-btn" id="upload-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 19V6M5 12l7-7 7 7"/>
+                    </svg>
+                </button>
+                <button class="action-btn" id="search-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                    </svg>
+                </button>
+                <button class="action-btn" id="more-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Panel lateral de playlist con drag & drop -->
+        <div class="playlist-panel" id="playlist-panel">
+            <div class="playlist-header">
+                <h2>Playlist</h2>
+                <button class="close-playlist" id="close-playlist">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="playlist-stats">
+                <span id="total-songs">0 canciones</span>
+            </div>
+            <div class="playlist-items" id="playlist-items">
+                <!-- Las canciones se cargarán dinámicamente -->
+            </div>
+        </div>
+
+        <!-- Nuevo panel de favoritos -->
+        <div class="favorites-panel" id="favorites-panel">
+            <div class="playlist-header">
+                <h2>Favoritos</h2>
+                <button class="close-favorites" id="close-favorites">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="playlist-stats">
+                <span id="total-favorites">0 favoritos</span>
+            </div>
+            <div class="playlist-items" id="favorites-items">
+                <!-- Las canciones favoritas se cargarán dinámicamente -->
+            </div>
+        </div>
+
+        <!-- Modal de búsqueda -->
+        <div class="search-modal" id="search-modal">
+            <div class="search-modal-content">
+                <div class="search-modal-header">
+                    <input type="text" id="search-input" placeholder="Buscar en iTunes..." class="search-modal-input">
+                    <button class="close-search" id="close-search">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="search-results" id="search-results"></div>
+            </div>
+        </div>
+
+        <!-- Modal de subida -->
+        <div class="upload-modal" id="upload-modal">
+            <div class="upload-modal-content">
+                <h2>Subir MP3</h2>
+                <div class="upload-drop-zone" id="upload-drop-zone">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                    </svg>
+                    <p>Arrastra archivos MP3 aquí o haz clic para seleccionar</p>
+                    <input type="file" id="file-input" accept=".mp3" multiple hidden>
+                </div>
+                <div id="upload-status"></div>
+                <button class="close-upload" id="close-upload">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="audio-element"></audio>
+    <script src="{{ url_for('static', filename='js/player.js') }}"></script>
+</body>
+</html>
